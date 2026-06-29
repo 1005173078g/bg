@@ -6,7 +6,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>电气班日报助手</title>
+  <title>通用日报助手</title>
   <style>
 :root {
   color-scheme: light;
@@ -65,6 +65,30 @@ section { background: var(--surface); border: 1px solid var(--border); border-ra
 .app-header .secondary-button { color: white; background: transparent; border-color: #718078; }
 .text-button { border: 0; color: var(--red); background: transparent; }
 .icon-button { width: 34px; padding: 0; border: 0; background: transparent; color: var(--muted); font-size: 22px; }
+.import-button {
+  min-height: 36px; border-radius: 5px; border: 1px solid #bdc6c0; padding: 7px 13px; font-weight: 600;
+  color: #26342e; background: white; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.import-button:hover { background: #f1f5f2; }
+.import-button input { display: none; }
+
+.settings-panel { padding: 0; overflow: hidden; }
+.settings-panel details { padding: 0; }
+.settings-panel summary {
+  list-style: none; min-height: 62px; padding: 18px 20px; display: flex; align-items: center; gap: 10px; cursor: pointer;
+}
+.settings-panel summary::-webkit-details-marker { display: none; }
+.settings-panel summary strong { font-size: 17px; }
+.settings-panel summary small { color: var(--muted); }
+.settings-grid {
+  padding: 0 20px 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;
+}
+.settings-grid label { display: grid; gap: 7px; color: #303832; font-size: 13px; font-weight: 700; }
+.settings-grid textarea { min-height: 122px; }
+.settings-actions {
+  padding: 0 20px 16px; display: flex; align-items: center; gap: 9px; flex-wrap: wrap;
+}
+.settings-panel .message { margin: 0 20px 20px; }
 
 .date-field { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
 .date-field input { width: 118px; }
@@ -138,6 +162,7 @@ dialog p { color: var(--muted); font-size: 12px; line-height: 1.6; }
 
 @media (max-width: 980px) {
   .capture-layout, .output-grid { grid-template-columns: 1fr; }
+  .settings-grid { grid-template-columns: 1fr; }
   .task-table-header { display: none; }
   .task-row { grid-template-columns: 36px 1fr 34px; padding: 14px 4px; }
   .task-row .field-group { grid-column: 2; }
@@ -152,6 +177,12 @@ dialog p { color: var(--muted); font-size: 12px; line-height: 1.6; }
   .app-header p, .status-badge { display: none; }
   main { padding: 12px; gap: 12px; }
   section { padding: 15px; }
+  .settings-panel { padding: 0; }
+  .settings-panel summary { align-items: flex-start; flex-wrap: wrap; padding: 15px; }
+  .settings-panel summary small { flex-basis: 100%; padding-left: 36px; }
+  .settings-grid, .settings-actions { padding-left: 15px; padding-right: 15px; }
+  .settings-actions > * { flex: 1 1 130px; }
+  .settings-panel .message { margin-left: 15px; margin-right: 15px; }
   .section-heading { align-items: flex-start; }
   .date-field { flex-direction: column; align-items: flex-start; }
   .capture-layout { grid-template-columns: minmax(0, 1fr); }
@@ -166,7 +197,7 @@ dialog p { color: var(--muted); font-size: 12px; line-height: 1.6; }
 <body>
   <header class="app-header">
     <div>
-      <h1>电气班日报助手</h1>
+      <h1>通用日报助手</h1>
       <p>微信识别文字整理与工作汇报生成</p>
     </div>
     <div class="header-actions">
@@ -175,6 +206,43 @@ dialog p { color: var(--muted); font-size: 12px; line-height: 1.6; }
   </header>
 
   <main>
+    <section class="settings-panel" aria-labelledby="settingsTitle">
+      <details>
+        <summary>
+          <span class="step-number">设</span>
+          <strong id="settingsTitle">基础设置</strong>
+          <small>第一次给别人用时先填这里，之后会自动保存在本机</small>
+        </summary>
+        <div class="settings-grid">
+          <label>班组名称
+            <input id="teamNameInput" type="text" placeholder="例如：电气班">
+          </label>
+          <label>健康情况固定句
+            <input id="healthTextInput" type="text" placeholder="已询问班组人员健康情况，都良好">
+          </label>
+          <label>成员名单
+            <textarea id="membersInput" rows="5" placeholder="一行一个，也可以用顿号或逗号分开"></textarea>
+          </label>
+          <label>固定工作项
+            <textarea id="fixedItemsInput" rows="5" placeholder="例如：&#10;现场协调管理：陈太平&#10;班组资料整理：陶莉"></textarea>
+          </label>
+          <label>常见识别错误
+            <textarea id="correctionsInput" rows="5" placeholder="例如：&#10;李影子=李景尔&#10;郭讪威=郭涵威"></textarea>
+          </label>
+          <label>值班巡检正常汇报语
+            <textarea id="patrolTextInput" rows="5" placeholder="装置设备生产正常，无问题"></textarea>
+          </label>
+        </div>
+        <div class="settings-actions">
+          <button id="saveConfigButton" class="primary-button" type="button">保存设置</button>
+          <button id="resetConfigButton" class="secondary-button" type="button">恢复默认电气班</button>
+          <button id="exportConfigButton" class="secondary-button" type="button">导出配置</button>
+          <label class="import-button">导入配置<input id="importConfigInput" type="file" accept="application/json,.json"></label>
+        </div>
+        <p id="configMessage" class="message" role="status">配置只保存在当前手机或电脑，不会上传。</p>
+      </details>
+    </section>
+
     <section class="capture-panel" aria-labelledby="captureTitle">
       <div class="section-heading">
         <div>
@@ -249,17 +317,25 @@ dialog p { color: var(--muted); font-size: 12px; line-height: 1.6; }
   </template>
 
   <script>
-const FIXED_ASSIGNMENTS = [
-  { description: "现场协调管理", workers: ["陈太平"] },
-  { description: "班组资料整理", workers: ["陶莉"] }
-];
-
-const ROSTER = [
+const DEFAULT_ROSTER = [
   "陈太平", "郭涵威", "包善昌", "陆光漫", "周春宗", "莫惠信", "李景尔",
   "刘锴", "邓轩", "王瑞琪", "彭轶琦", "杨忠晓", "陶莉"
 ];
 
+const DEFAULT_CONFIG = {
+  teamName: "电气班",
+  membersText: DEFAULT_ROSTER.join("、"),
+  fixedItemsText: "现场协调管理：陈太平\n班组资料整理：陶莉",
+  healthText: "已询问班组人员健康情况，都良好",
+  correctionsText: "郭讪威=郭涵威\n郭涵成=郭涵威\n李影子=李景尔\n周春字=周春宗",
+  defaultPatrolNormalText: "装置设备生产正常，无问题"
+};
+
+const CONFIG_STORAGE_KEY = "daily_report_config_v2";
+const RECORD_STORAGE_KEY = "electrical_team_records";
+
 const state = {
+  config: null,
   roster: [],
   tasks: [],
   uncertainties: []
@@ -277,6 +353,55 @@ function todayString() {
 function normalizeNames(value) {
   const parts = Array.isArray(value) ? value : String(value || "").split(/[、,，;；\s]+/);
   return [...new Set(parts.map((name) => name.trim()).filter(Boolean))];
+}
+
+function parseFixedItemsText(value) {
+  return String(value || "").split(/\r?\n/).map((line) => line.trim()).filter(Boolean).map((line) => {
+    const colonIndex = line.search(/[：:]/);
+    if (colonIndex < 0) return { description: line, workers: [] };
+    return {
+      description: line.slice(0, colonIndex).trim(),
+      workers: normalizeNames(line.slice(colonIndex + 1))
+    };
+  }).filter((item) => item.description);
+}
+
+function parseCorrectionsText(value) {
+  return String(value || "").split(/\r?\n/).map((line) => line.trim()).filter(Boolean).map((line) => {
+    const index = line.indexOf("=");
+    if (index < 0) return null;
+    const from = line.slice(0, index).trim();
+    const to = line.slice(index + 1).trim();
+    return from && to ? { from, to } : null;
+  }).filter(Boolean);
+}
+
+function normalizeConfig(input = {}) {
+  const source = { ...DEFAULT_CONFIG, ...(input || {}) };
+  const roster = normalizeNames(source.membersText || source.roster || source.members || DEFAULT_CONFIG.membersText);
+  return {
+    teamName: String(source.teamName || DEFAULT_CONFIG.teamName).trim() || DEFAULT_CONFIG.teamName,
+    membersText: String(source.membersText || roster.join("、")),
+    roster,
+    fixedItemsText: String(source.fixedItemsText || ""),
+    fixedAssignments: parseFixedItemsText(source.fixedItemsText),
+    healthText: String(source.healthText || DEFAULT_CONFIG.healthText).trim() || DEFAULT_CONFIG.healthText,
+    correctionsText: String(source.correctionsText || ""),
+    corrections: parseCorrectionsText(source.correctionsText),
+    defaultPatrolNormalText: String(source.defaultPatrolNormalText || DEFAULT_CONFIG.defaultPatrolNormalText).trim() ||
+      DEFAULT_CONFIG.defaultPatrolNormalText
+  };
+}
+
+function configForStorage(config) {
+  return {
+    teamName: config.teamName,
+    membersText: config.membersText,
+    fixedItemsText: config.fixedItemsText,
+    healthText: config.healthText,
+    correctionsText: config.correctionsText,
+    defaultPatrolNormalText: config.defaultPatrolNormalText
+  };
 }
 
 function escapeHtml(value) {
@@ -300,10 +425,20 @@ function levenshtein(a, b) {
   return rows[a.length][b.length];
 }
 
-function findRosterNames(text) {
+function applyCorrections(text, config, notices) {
+  let next = String(text || "");
+  for (const item of config.corrections) {
+    if (!next.includes(item.from)) continue;
+    next = next.split(item.from).join(item.to);
+    notices.push(`“${item.from}”已按纠错表替换为“${item.to}”`);
+  }
+  return next;
+}
+
+function findRosterNames(text, roster = state.roster) {
   const compact = String(text).replace(/\s/g, "");
   const matches = [];
-  for (const name of ROSTER) {
+  for (const name of roster) {
     const exactIndex = compact.indexOf(name);
     if (exactIndex >= 0) {
       matches.push({ name, raw: name, index: exactIndex, corrected: false });
@@ -313,7 +448,7 @@ function findRosterNames(text) {
     for (let index = 0; index <= compact.length - name.length; index += 1) {
       const candidate = compact.slice(index, index + name.length);
       const distance = levenshtein(candidate, name);
-      const sameUniqueSurname = candidate[0] === name[0] && ROSTER.filter((item) => item[0] === name[0]).length === 1;
+      const sameUniqueSurname = candidate[0] === name[0] && roster.filter((item) => item[0] === name[0]).length === 1;
       if ((distance <= 1 || (sameUniqueSurname && distance <= 2)) && (!best || distance < best.distance)) {
         best = { name, raw: candidate, index, distance, corrected: true };
       }
@@ -353,9 +488,10 @@ function normalizeDescription(value) {
 }
 
 function parseRecognizedText(rawText, now = new Date()) {
-  const cleaned = String(rawText).split(/\r?\n/).map((line) => line.replace(/\s+/g, "").trim()).filter(Boolean);
-  const date = parseRecognizedDate(cleaned.join("\n"), now);
   const notices = [];
+  const correctedLines = String(rawText).split(/\r?\n/).map((line) => applyCorrections(line, state.config, notices));
+  const cleaned = correctedLines.map((line) => line.replace(/\s+/g, "").trim()).filter(Boolean);
+  const date = parseRecognizedDate(cleaned.join("\n"), now);
   if (date.corrected) notices.push(`日期“${date.raw}”已按当天年份纠正为“${date.value}”`);
   const workStart = cleaned.findIndex((line) => line.includes("工作分配"));
   const relevant = workStart >= 0 ? cleaned.slice(workStart + 1) : cleaned;
@@ -381,7 +517,7 @@ function parseRecognizedText(rawText, now = new Date()) {
     const rawDescription = colonIndex >= 0 ? group.slice(0, colonIndex) : group;
     const workerText = colonIndex >= 0 ? group.slice(colonIndex + 1) : group;
     const names = findRosterNames(workerText);
-    names.filter((item) => item.corrected).forEach((item) => notices.push(`姓名“${item.raw}”已纠正为“${item.name}”`));
+    names.filter((item) => item.corrected).forEach((item) => notices.push(`姓名“${item.raw}”已按名单纠正为“${item.name}”`));
     const normalized = normalizeDescription(rawDescription);
     notices.push(...normalized.changes);
     if (!names.length) notices.push(`“${normalized.text}”未识别到班组人员，请核对`);
@@ -403,6 +539,105 @@ function makeTask(task = {}) {
     details: task.details || "",
     confidence: task.confidence || "high"
   };
+}
+
+function loadConfig() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CONFIG_STORAGE_KEY) || "null");
+    return normalizeConfig(saved || DEFAULT_CONFIG);
+  } catch {
+    return normalizeConfig(DEFAULT_CONFIG);
+  }
+}
+
+function setConfig(config) {
+  state.config = normalizeConfig(config);
+  state.roster = state.config.roster;
+  localStorage.setItem(CONFIG_STORAGE_KEY, JSON.stringify(configForStorage(state.config)));
+  fillConfigForm();
+  renderConfigSummary();
+  updateOutputs();
+}
+
+function fillConfigForm() {
+  el("teamNameInput").value = state.config.teamName;
+  el("membersInput").value = state.config.membersText;
+  el("fixedItemsInput").value = state.config.fixedItemsText;
+  el("correctionsInput").value = state.config.correctionsText;
+  el("healthTextInput").value = state.config.healthText;
+  el("patrolTextInput").value = state.config.defaultPatrolNormalText;
+}
+
+function collectConfigFromForm() {
+  const membersText = el("membersInput").value.trim();
+  if (!normalizeNames(membersText).length) throw new Error("请至少录入一个班组成员。");
+  return normalizeConfig({
+    teamName: el("teamNameInput").value.trim(),
+    membersText,
+    fixedItemsText: el("fixedItemsInput").value.trim(),
+    correctionsText: el("correctionsInput").value.trim(),
+    healthText: el("healthTextInput").value.trim(),
+    defaultPatrolNormalText: el("patrolTextInput").value.trim()
+  });
+}
+
+function setConfigMessage(text, type = "") {
+  const message = el("configMessage");
+  message.textContent = text;
+  message.className = `message ${type}`.trim();
+}
+
+function renderConfigSummary() {
+  el("rosterText").textContent = state.roster.join("、");
+  el("rosterCount").textContent = `${state.roster.length}人`;
+}
+
+function saveConfigFromForm() {
+  try {
+    setConfig(collectConfigFromForm());
+    setConfigMessage("设置已保存，只保存在当前设备。", "success");
+  } catch (error) {
+    setConfigMessage(error.message, "error");
+  }
+}
+
+function resetConfig() {
+  setConfig(normalizeConfig(DEFAULT_CONFIG));
+  setConfigMessage("已恢复默认电气班配置。", "success");
+}
+
+function exportConfig() {
+  const config = configForStorage(state.config);
+  const content = JSON.stringify({ version: 2, config }, null, 2);
+  const blob = new Blob([content], { type: "application/json;charset=utf-8" });
+  const link = document.createElement("a");
+  const safeName = state.config.teamName.replace(/[\\/:*?"<>|]/g, "");
+  link.href = URL.createObjectURL(blob);
+  link.download = `日报助手配置-${safeName || "班组"}.json`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(link.href);
+  setConfigMessage("配置文件已导出。", "success");
+}
+
+function importConfig(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.addEventListener("load", () => {
+    try {
+      const parsed = JSON.parse(String(reader.result || "{}"));
+      const next = normalizeConfig(parsed.config || parsed);
+      if (!next.roster.length) throw new Error("配置里没有成员名单。");
+      setConfig(next);
+      setConfigMessage("配置已导入并保存到当前设备。", "success");
+    } catch {
+      setConfigMessage("配置文件无法读取，请确认是导出的 JSON 文件。", "error");
+    } finally {
+      el("importConfigInput").value = "";
+    }
+  });
+  reader.readAsText(file, "utf-8");
 }
 
 function renderTasks() {
@@ -436,7 +671,7 @@ function syncTasksFromDom() {
 function uniqueWorkingPeople() {
   return [...new Set([
     ...state.tasks.flatMap((task) => task.workers),
-    ...FIXED_ASSIGNMENTS.flatMap((task) => task.workers)
+    ...state.config.fixedAssignments.flatMap((task) => task.workers)
   ])];
 }
 
@@ -459,7 +694,8 @@ function auditPeople() {
 }
 
 function taskAssignmentLine(task, index) {
-  return `${index + 1}、${task.description}：${task.workers.join("、")}`;
+  const workers = task.workers.length ? `：${task.workers.join("、")}` : "";
+  return `${index + 1}、${task.description}${workers}`;
 }
 
 function statusSuffix(status) {
@@ -474,17 +710,18 @@ function isPersonalItem(task) {
 }
 
 function buildAssignment(date, attendance) {
-  const lines = [`${date}电气班工作分配：`];
-  state.tasks.filter((task) => task.description).forEach((task, index) => lines.push(taskAssignmentLine(task, index)));
-  let index = state.tasks.filter((task) => task.description).length;
-  FIXED_ASSIGNMENTS.forEach((task) => lines.push(taskAssignmentLine(task, index++)));
+  const lines = [`${date}${state.config.teamName}工作分配：`];
+  const regularTasks = state.tasks.filter((task) => task.description);
+  regularTasks.forEach((task, index) => lines.push(taskAssignmentLine(task, index)));
+  let index = regularTasks.length;
+  state.config.fixedAssignments.forEach((task) => lines.push(taskAssignmentLine(task, index++)));
   lines.push(`${++index}、今日出勤人数：${attendance}`);
-  lines.push(`${++index}、已询问班组人员健康情况，都良好`);
+  lines.push(`${++index}、${state.config.healthText}`);
   return lines.join("\n");
 }
 
 function buildReport(date, attendance) {
-  const lines = [`${date}电气班工作汇报：`];
+  const lines = [`${date}${state.config.teamName}工作汇报：`];
   let index = 0;
   state.tasks.filter((task) => task.description).forEach((task) => {
     index += 1;
@@ -496,19 +733,23 @@ function buildReport(date, attendance) {
     if (task.details) {
       lines.push(task.details);
     } else if (task.status === "normal" && task.description.includes("值班巡检")) {
-      lines.push("装置设备生产正常，无问题");
+      lines.push(state.config.defaultPatrolNormalText);
     } else if (task.status === "normal") {
       lines.push("巡检已完成，未发现异常");
     }
     if (task.workers.length) lines.push(`作业人员：${task.workers.join("、")}`);
   });
-  FIXED_ASSIGNMENTS.forEach((task) => lines.push(`${++index}、${task.description}：${task.workers[0]}`));
+  state.config.fixedAssignments.forEach((task) => {
+    const workers = task.workers.length ? `：${task.workers.join("、")}` : "";
+    lines.push(`${++index}、${task.description}${workers}`);
+  });
   lines.push(`${++index}、今日出勤人数：${attendance}`);
-  lines.push(`${++index}、已询问班组人员健康情况，都良好`);
+  lines.push(`${++index}、${state.config.healthText}`);
   return lines.join("\n");
 }
 
 function updateOutputs() {
+  if (!state.config) return;
   const attendance = auditPeople();
   const date = el("workDate").value.trim() || todayString();
   el("assignmentOutput").value = buildAssignment(date, attendance);
@@ -550,13 +791,14 @@ function saveRecord() {
   const date = el("workDate").value.trim() || todayString();
   const record = {
     date,
+    teamName: state.config.teamName,
     savedAt: new Date().toISOString(),
     tasks: state.tasks,
     assignment: el("assignmentOutput").value,
     report: el("reportOutput").value
   };
-  const next = [record, ...records.filter((item) => item.date !== date)].slice(0, 30);
-  localStorage.setItem("electrical_team_records", JSON.stringify(next));
+  const next = [record, ...records.filter((item) => item.date !== date || item.teamName !== state.config.teamName)].slice(0, 30);
+  localStorage.setItem(RECORD_STORAGE_KEY, JSON.stringify(next));
   renderHistory();
   const button = el("saveButton");
   button.textContent = "已保存";
@@ -564,7 +806,7 @@ function saveRecord() {
 }
 
 function getRecords() {
-  try { return JSON.parse(localStorage.getItem("electrical_team_records") || "[]"); }
+  try { return JSON.parse(localStorage.getItem(RECORD_STORAGE_KEY) || "[]"); }
   catch { return []; }
 }
 
@@ -584,7 +826,7 @@ function renderHistory() {
     button.textContent = record.date;
     button.addEventListener("click", () => loadRecord(index));
     const small = document.createElement("small");
-    small.textContent = `${record.tasks.length}项工作`;
+    small.textContent = `${record.teamName || state.config.teamName} · ${record.tasks.length}项工作`;
     item.append(button, small);
     list.appendChild(item);
   });
@@ -624,9 +866,10 @@ async function copyText(value) {
 
 async function initialize() {
   el("workDate").value = todayString();
-  state.roster = ROSTER;
-  el("rosterText").textContent = state.roster.join("、");
-  el("rosterCount").textContent = `${state.roster.length}人`;
+  state.config = loadConfig();
+  state.roster = state.config.roster;
+  fillConfigForm();
+  renderConfigSummary();
   const status = el("serviceStatus");
   status.textContent = "无需 API · 本地整理";
   status.className = "status-badge ready";
@@ -670,6 +913,10 @@ el("parseButton").addEventListener("click", parseText);
 el("clearTextButton").addEventListener("click", () => { el("rawTextInput").value = ""; el("parseButton").disabled = true; setMessage("粘贴微信识别文字后开始整理。"); });
 el("addTaskButton").addEventListener("click", () => { syncTasksFromDom(); state.tasks.push(makeTask()); renderTasks(); });
 el("workDate").addEventListener("input", updateOutputs);
+el("saveConfigButton").addEventListener("click", saveConfigFromForm);
+el("resetConfigButton").addEventListener("click", resetConfig);
+el("exportConfigButton").addEventListener("click", exportConfig);
+el("importConfigInput").addEventListener("change", (event) => importConfig(event.target.files[0]));
 taskList.addEventListener("input", () => { syncTasksFromDom(); updateOutputs(); });
 taskList.addEventListener("change", () => { syncTasksFromDom(); updateOutputs(); });
 taskList.addEventListener("click", (event) => {
@@ -681,7 +928,7 @@ taskList.addEventListener("click", (event) => {
   renderTasks();
 });
 el("saveButton").addEventListener("click", saveRecord);
-el("clearHistoryButton").addEventListener("click", () => { localStorage.removeItem("electrical_team_records"); renderHistory(); });
+el("clearHistoryButton").addEventListener("click", () => { localStorage.removeItem(RECORD_STORAGE_KEY); renderHistory(); });
 document.querySelectorAll(".copy-button").forEach((button) => button.addEventListener("click", () => copyOutput(button.dataset.copy, button)));
 initialize();
 
